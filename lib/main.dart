@@ -1,18 +1,22 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
 import 'services/auth_provider.dart';
 import 'screens/login_screen.dart';
+import 'services/sql_server_service.dart'; // Add this import
 
 void main() async {
   // لازم قبل أي حاجة
   WidgetsFlutterBinding.ensureInitialized();
 
-  // ✅ تهيئة SQLite للـ Windows / Desktop
-  if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
-    sqfliteFfiInit();
-    databaseFactory = databaseFactoryFfi;
+  // ✅ تهيئة SQL Server Express (بدلاً من SQLite)
+  final sqlServerService = SqlServerService();
+  try {
+    await sqlServerService.connect();
+    print('✅ Connected to SQL Server Express successfully');
+  } catch (e) {
+    print('❌ Failed to connect to SQL Server Express: $e');
+    // يمكنك إضافة معالجة الخطأ هنا (مثل عرض رسالة للمستخدم)
   }
 
   runApp(const MyApp());

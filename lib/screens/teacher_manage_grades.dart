@@ -1,7 +1,8 @@
+// screens/teacher_screens/teacher_manage_grades.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../services/auth_provider.dart';
-import '../services/database_service.dart';
+import '../../services/auth_provider.dart';
+import '../../services/sql_server_service.dart';
 
 class TeacherManageGrades extends StatefulWidget {
   const TeacherManageGrades({Key? key}) : super(key: key);
@@ -11,7 +12,7 @@ class TeacherManageGrades extends StatefulWidget {
 }
 
 class _TeacherManageGradesState extends State<TeacherManageGrades> {
-  final DatabaseService _dbService = DatabaseService();
+  final SqlServerService _dbService = SqlServerService();
 
   List<Map<String, dynamic>> _classes = [];
   List<Map<String, dynamic>> _students = [];
@@ -21,6 +22,7 @@ class _TeacherManageGradesState extends State<TeacherManageGrades> {
 
   final _gradeController = TextEditingController();
   bool _isLoading = false;
+  bool _isConnecting = false;
 
   int? _teacherId;
   int? _teacherSubjectId;
@@ -32,18 +34,34 @@ class _TeacherManageGradesState extends State<TeacherManageGrades> {
     _initTeacher();
   }
 
+  Future<void> _ensureConnection() async {
+    if (!_dbService.isConnected) {
+      setState(() => _isConnecting = true);
+      try {
+        await _dbService.connect();
+      } finally {
+        setState(() => _isConnecting = false);
+      }
+    }
+  }
+
   Future<void> _initTeacher() async {
+    await _ensureConnection();
+
     final authProvider = context.read<AuthProvider>();
     final user = authProvider.currentUser;
 
     if (user == null || user['id'] == null) return;
 
-    _teacherId = user['id'] as int;
-    _teacherSubjectName = user['subject'] as String;
+    setState(() {
+      _teacherId = user['id'] as int;
+      _teacherSubjectName = user['subject'] as String;
+    });
 
     // ✅ نحول اسم المادة لـ subjectId
-    _teacherSubjectId =
-    await _dbService.getSubjectIdByName(_teacherSubjectName!);
+    if (_teacherSubjectName != null) {
+      _teacherSubjectId = await _dbService.getSubjectIdByName(_teacherSubjectName!);
+    }
 
     _loadData();
   }
@@ -51,17 +69,33 @@ class _TeacherManageGradesState extends State<TeacherManageGrades> {
   Future<void> _loadData() async {
     if (_teacherId == null) return;
 
-    final classes = await _dbService.getTeacherClasses(_teacherId!);
-    setState(() {
-      _classes = classes;
-    });
+    try {
+      final classes = await _dbService.getTeacherClasses(_teacherId!);
+      setState(() {
+        _classes = classes;
+      });
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('خطأ في تحميل الفصول: $e')),
+        );
+      }
+    }
   }
 
   Future<void> _loadClassStudents(int classId) async {
-    final students = await _dbService.getClassStudents(classId);
-    setState(() {
-      _students = students;
-    });
+    try {
+      final students = await _dbService.getClassStudents(classId);
+      setState(() {
+        _students = students;
+      });
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('خطأ في تحميل الطلاب: $e')),
+        );
+      }
+    }
   }
 
   Future<void> _addGrade() async {
@@ -75,14 +109,25 @@ class _TeacherManageGradesState extends State<TeacherManageGrades> {
       return;
     }
 
+    // Validate grade
+    final grade = double.tryParse(_gradeController.text);
+    if (grade == null || grade < 0 || grade > 100) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('يرجى إدخال درجة صحيحة بين 0 و 100')),
+      );
+      return;
+    }
+
     setState(() => _isLoading = true);
 
     try {
+      await _ensureConnection();
+
       await _dbService.addGrade(
         _selectedStudentId!,
         _teacherId!,
         _teacherSubjectId!, // ✅ مادة المدرس فقط
-        double.parse(_gradeController.text),
+        grade,
       );
 
       _gradeController.clear();
@@ -96,13 +141,17 @@ class _TeacherManageGradesState extends State<TeacherManageGrades> {
             content: Text(
               'تم إضافة درجة $_teacherSubjectName بنجاح',
             ),
+            backgroundColor: Colors.green,
           ),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('خطأ: $e')),
+          SnackBar(
+            content: Text('خطأ في إضافة الدرجة: $e'),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     } finally {
@@ -120,6 +169,19 @@ class _TeacherManageGradesState extends State<TeacherManageGrades> {
 
   @override
   Widget build(BuildContext context) {
+    if (_isConnecting) {
+      return const Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            CircularProgressIndicator(),
+            SizedBox(height: 16),
+            Text('جاري الاتصال بقاعدة البيانات...'),
+          ],
+        ),
+      );
+    }
+
     if (_classes.isEmpty) {
       return const Center(
         child: Text(
@@ -134,18 +196,43 @@ class _TeacherManageGradesState extends State<TeacherManageGrades> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'إدارة درجات مادة $_teacherSubjectName',
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.blue.shade50,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.blue.shade200),
             ),
-            textDirection: TextDirection.rtl,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'إدارة درجات مادة: $_teacherSubjectName',
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  textDirection: TextDirection.rtl,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'يمكنك إضافة درجات للطلاب في مادتك فقط',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.grey.shade600,
+                  ),
+                  textDirection: TextDirection.rtl,
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 20),
 
           Card(
             elevation: 5,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(15),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: Column(
@@ -157,7 +244,7 @@ class _TeacherManageGradesState extends State<TeacherManageGrades> {
                         .map(
                           (c) => DropdownMenuItem<int>(
                         value: c['id'] as int,
-                        child: Text(c['name']),
+                        child: Text(c['name'] ?? ''),
                       ),
                     )
                         .toList(),
@@ -171,8 +258,7 @@ class _TeacherManageGradesState extends State<TeacherManageGrades> {
                         _loadClassStudents(value);
                       }
                     },
-                    decoration:
-                    _inputDecoration('اختر الفصل', Icons.class_),
+                    decoration: _inputDecoration('اختر الفصل', Icons.class_),
                   ),
                   const SizedBox(height: 15),
 
@@ -183,14 +269,14 @@ class _TeacherManageGradesState extends State<TeacherManageGrades> {
                         .map(
                           (s) => DropdownMenuItem<int>(
                         value: s['id'] as int,
-                        child: Text(s['name']),
+                        child: Text(s['name'] ?? ''),
                       ),
                     )
                         .toList(),
-                    onChanged: (value) =>
-                        setState(() => _selectedStudentId = value),
-                    decoration:
-                    _inputDecoration('اختر الطالب', Icons.person),
+                    onChanged: _students.isEmpty
+                        ? null
+                        : (value) => setState(() => _selectedStudentId = value),
+                    decoration: _inputDecoration('اختر الطالب', Icons.person),
                   ),
                   const SizedBox(height: 15),
 
@@ -198,17 +284,32 @@ class _TeacherManageGradesState extends State<TeacherManageGrades> {
                   TextField(
                     controller: _gradeController,
                     keyboardType: TextInputType.number,
-                    decoration:
-                    _inputDecoration('الدرجة', Icons.grade),
+                    decoration: _inputDecoration('الدرجة (0-100)', Icons.grade),
                     textDirection: TextDirection.rtl,
                   ),
                   const SizedBox(height: 20),
 
-                  ElevatedButton(
-                    onPressed: _isLoading ? null : _addGrade,
-                    child: _isLoading
-                        ? const CircularProgressIndicator()
-                        : const Text('إضافة درجة'),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton(
+                      onPressed: (_isLoading || _isConnecting) ? null : _addGrade,
+                      style: ElevatedButton.styleFrom(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      child: _isLoading
+                          ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                          : const Text(
+                        'إضافة درجة',
+                        style: TextStyle(fontSize: 16),
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -224,6 +325,8 @@ class _TeacherManageGradesState extends State<TeacherManageGrades> {
       labelText: label,
       prefixIcon: Icon(icon),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+      filled: true,
+      fillColor: Colors.grey.shade50,
     );
   }
 }

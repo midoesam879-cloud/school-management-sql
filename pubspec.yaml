@@ -1,9 +1,9 @@
 name: school_management_app
-description: A comprehensive Flutter application for school management system with Admin, Teacher, and Student roles.
+description: A comprehensive Flutter application for school management system with Admin, Teacher, and Student roles using SQL Server Express.
 
 publish_to: 'none'
 
-version: 1.0.0+1
+version: 2.0.0+1
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -11,32 +11,66 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  
-  # Database
-  sqflite: ^2.3.3
-  sqflite_common_ffi: ^2.3.2
-  path: ^1.9.0
+
+
 
   # State Management
-  provider: ^6.0.5
+  provider: ^6.1.1
 
   # UI and Navigation
-  intl: ^0.19.0
+  intl: ^0.20.2
+  flutter_localizations:
+    sdk: flutter
+
+  # Date formatting and picking
+  date_field: ^5.1.0
+
+  # Loading animations
+  flutter_spinkit: ^5.2.0
+
+  # Icons
+  cupertino_icons: ^1.0.6
+  flutter_iconly: ^1.0.2
+
+  # Charts and visualizations
+  fl_chart: ^0.66.0
+
+  # Connectivity
+  connectivity_plus: ^5.0.2
 
   # Utilities
   crypto: ^3.0.3
+  path_provider: ^2.1.1
+  shared_preferences: ^2.2.2
 
-  # HTTP (if needed for future backend integration)
+  # HTTP for API calls
   http: ^1.1.0
+
+  # For connection pooling
+  pool: ^1.5.1
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^2.0.0
+  flutter_lints: ^3.0.1
 
 flutter:
   uses-material-design: true
 
   assets:
     - assets/images/
+    - assets/icons/
     - assets/fonts/
+
+  # 🔴 مؤقتاً: تم تعطيل الخطوط لحين تحميلها
+  # fonts:
+  #   - family: Cairo
+  #     fonts:
+  #       - asset: assets/fonts/Cairo-Regular.ttf
+  #       - asset: assets/fonts/Cairo-Bold.ttf
+  #         weight: 700
+  #   - family: Tajawal
+  #     fonts:
+  #       - asset: assets/fonts/Tajawal-Regular.ttf
+  #       - asset: assets/fonts/Tajawal-Bold.ttf
+  #         weight: 700
