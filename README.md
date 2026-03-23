@@ -1,225 +1,29 @@
-<<<<<<< HEAD
-# نظام إدارة المدرسة - School Management System
+# School Management App (Flutter + SQL)
 
-تطبيق Flutter شامل لإدارة المدارس مع دعم كامل للمدير والمعلمين والطلاب.
-
-## المميزات الرئيسية
-
-### 1. نظام المستخدمين
-- **المدير**: التحكم الكامل في النظام
-  - إضافة وحذف المعلمين
-  - إضافة وحذف الطلاب
-  - إنشاء الفصول الدراسية
-  - إدارة الجدول الدراسي
-  - إدارة لوحات رؤساء المواد والمعامل والأخصائيين
-
-- **المعلم**: إدارة الفصول والدرجات
-  - عرض الفصول المسندة
-  - إدارة درجات الطلاب
-  - تسجيل الحضور والغياب
-
-- **الطالب**: عرض البيانات الأكاديمية
-  - عرض الجدول الدراسي
-  - عرض الدرجات
-  - عرض سجل الحضور والغياب
-
-### 2. قاعدة البيانات
-- استخدام SQLite للتخزين المحلي
-- 6 مواد دراسية محددة مسبقاً:
-  - عربي
-  - حساب
-  - انجليزي
-  - دين
-  - علوم
-  - دراسات
-
-### 3. لوحات التحكم المتخصصة
-- لوحة رؤساء المواد
-- لوحة المعامل
-- لوحة الأخصائي الاجتماعي
-
-## متطلبات التثبيت
-
-### المتطلبات الأساسية
-- Flutter SDK (إصدار 3.0 أو أحدث)
-- Dart SDK (يأتي مع Flutter)
-- Android Studio أو Xcode (حسب نظام التشغيل)
-
-### التثبيت على Windows/macOS/Linux
-
-1. **تثبيت Flutter**
-   ```bash
-   # قم بتحميل Flutter من:
-   # https://flutter.dev/docs/get-started/install
-   
-   # تحقق من التثبيت
-   flutter --version
-   ```
-
-2. **استنساخ المشروع**
-   ```bash
-   cd school_management_app
-   ```
-
-3. **تثبيت الاعتماديات**
-   ```bash
-   flutter pub get
-   ```
-
-4. **تشغيل التطبيق**
-   ```bash
-   # على محاكي أو جهاز فعلي
-   flutter run
-   
-   # أو لتشغيل على ويب
-   flutter run -d chrome
-   ```
-
-## بيانات الدخول الافتراضية
-
-### المدير
-- **اسم المستخدم**: `mohamed esam`
-- **كلمة المرور**: `1234`
-
-## هيكل المشروع
-
-```
-school_management_app/
-├── lib/
-│   ├── main.dart                          # نقطة الدخول الرئيسية
-│   ├── services/
-│   │   ├── database_service.dart          # خدمة قاعدة البيانات
-│   │   └── auth_provider.dart             # مزود المصادقة
-│   └── screens/
-│       ├── login_screen.dart              # شاشة تسجيل الدخول
-│       ├── admin_dashboard.dart           # لوحة تحكم المدير
-│       ├── admin_add_teacher.dart         # إضافة معلم
-│       ├── admin_add_student.dart         # إضافة طالب
-│       ├── admin_add_class.dart           # إضافة فصل
-│       ├── admin_manage_schedule.dart     # إدارة الجدول
-│       ├── admin_head_teacher_dashboard.dart
-│       ├── admin_lab_technician_dashboard.dart
-│       ├── admin_social_worker_dashboard.dart
-│       ├── teacher_dashboard.dart         # لوحة تحكم المعلم
-│       ├── teacher_manage_grades.dart     # إدارة الدرجات
-│       ├── teacher_manage_attendance.dart # إدارة الحضور
-│       ├── student_dashboard.dart         # لوحة تحكم الطالب
-│       ├── student_view_schedule.dart     # عرض الجدول
-│       ├── student_view_grades.dart       # عرض الدرجات
-│       └── student_view_attendance.dart   # عرض الحضور
-├── pubspec.yaml                           # ملف الاعتماديات
-└── README.md                              # هذا الملف
-```
-
-## الاعتماديات الرئيسية
-
-- **sqflite**: قاعدة بيانات SQLite
-- **provider**: إدارة الحالة
-- **intl**: دعم التاريخ والوقت
-
-## استخدام التطبيق
-
-### كمدير
-
-1. **تسجيل الدخول**
-   - اختر "مدير" من الخيارات الثلاثة
-   - أدخل بيانات الدخول الافتراضية
-
-2. **إضافة معلم**
-   - اذهب إلى "إضافة معلم"
-   - أدخل: الاسم، اسم المستخدم، كلمة المرور، المادة
-   - جميع الحقول إجبارية
-
-3. **إضافة طالب**
-   - اذهب إلى "إضافة طالب"
-   - أدخل: الاسم، اسم المستخدم، كلمة المرور، الصف الدراسي
-   - يمكن اختيار فصل (اختياري)
-
-4. **إضافة فصل**
-   - اذهب إلى "إضافة فصل"
-   - أدخل: اسم الفصل، الصف الدراسي، السعة
-
-5. **إدارة الجدول الدراسي**
-   - اختر الفصل والمعلم والمادة واليوم والأوقات
-
-### كمعلم
-
-1. **تسجيل الدخول**
-   - اختر "معلم"
-   - أدخل بيانات دخول المعلم
-
-2. **إدارة الدرجات**
-   - اختر الفصل ثم الطالب والمادة
-   - أدخل الدرجة
-
-3. **إدارة الحضور**
-   - اختر الفصل والمادة والتاريخ
-   - حدد حالة كل طالب (حاضر/غائب/متأخر)
-
-### كطالب
-
-1. **تسجيل الدخول**
-   - اختر "طالب"
-   - أدخل بيانات دخول الطالب
-
-2. **عرض الجدول الدراسي**
-   - يعرض جميع الحصص المجدولة لفصلك
-
-3. **عرض الدرجات**
-   - يعرض جميع درجاتك مع المعدل
-
-4. **عرض الحضور**
-   - يعرض سجل الحضور والغياب مع النسبة المئوية
-
-## ملاحظات مهمة
-
-1. **التحقق من الحقول الفارغة**: لا يمكن ترك أي حقل مطلوب فارغاً
-2. **أسماء المستخدمين الفريدة**: يجب أن تكون أسماء المستخدمين فريدة
-3. **قاعدة البيانات المحلية**: جميع البيانات تُخزن محلياً على الجهاز
-4. **اللغة العربية**: التطبيق مدعوم بالكامل للغة العربية
-
-## استكشاف الأخطاء
-
-### المشكلة: التطبيق لا يعمل بعد التثبيت
-**الحل**: 
-```bash
-flutter clean
-flutter pub get
-flutter run
-```
-
-### المشكلة: خطأ في قاعدة البيانات
-**الحل**: 
-- حذف التطبيق وإعادة تثبيته
-- أو حذف قاعدة البيانات من إعدادات الجهاز
-
-### المشكلة: واجهة المستخدم غير واضحة
-**الحل**: 
-- تأكد من تحديث Flutter
-- جرب على محاكي مختلف
-
-## المستقبل والتحسينات المخطط لها
-
-- [ ] إضافة نسخ احتياطية سحابية
-- [ ] تقارير متقدمة
-- [ ] تطبيق ويب
-- [ ] تطبيق سطح المكتب
-- [ ] نظام إشعارات
-- [ ] دعم الصور والملفات
-
-## الترخيص
-
-هذا المشروع مفتوح المصدر ومتاح للاستخدام التعليمي.
-
-## الدعم والمساهمة
-
-للمساهمة أو الإبلاغ عن مشاكل، يرجى التواصل معنا.
+## 📌 Description
+This is a **School Management App** built with **Flutter** and **SQL** to efficiently manage students, teachers, and courses.  
+It provides a user-friendly interface for school administrators to handle school operations digitally.
 
 ---
 
-**تم إنشاؤه بواسطة**: فريق تطوير نظام إدارة المدرسة
-**آخر تحديث**: ديسمبر 2024
-=======
-# school-management-app
-Flutter-based School Management System with role-based access (Admin, Teacher, Student) including attendance tracking, grades management, schedules, and SQLite database integration.
->>>>>>> 441fe990cbff93847e65c899e701431dd997bae8
+## 🚀 Features
+- ✅ Manage Students (Add, Update, Delete, View)
+- ✅ Manage Teachers
+- ✅ Assign Courses and Track Progress
+- ✅ SQL Database Integration for Secure Data Storage
+- ✅ User-friendly and Responsive Interface
+
+---
+
+## 🛠️ Technologies
+- **Flutter** – Frontend (Mobile App)  
+- **SQL Server** – Backend Database  
+- **Dart** – Programming Language  
+- **Git & GitHub** – Version Control
+
+---
+
+## 📂 Installation & Running
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/midoesam879-cloud/school-management-sql.git
